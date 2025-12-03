@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Plataforma - Demo final</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,Arial,sans-serif;background:#fff;color:#111}
+  button{cursor:pointer}
+
+  /* TOP BAR */
+  .top-bar{position:fixed;top:0;left:0;right:0;height:72px;background:rgba(180,180,180,0.36);display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:12px;z-index:50;backdrop-filter:blur(3px);border-bottom:1px solid rgba(0,0,0,0.04)}
+  .top-left{display:flex;align-items:center;gap:12px}
+  .top-left img{width:48px;height:48px;border-radius:8px;object-fit:cover}
+  .brand-name{font-weight:700;font-size:16px;color:#111;user-select:none}
+  .top-right{display:flex;align-items:center;gap:12px}
+
+  /* + y usuario */
+  .icon-btn{width:40px;height:40px;border-radius:8px;border:1px solid transparent;display:flex;align-items:center;justify-content:center;background:transparent;font-size:20px}
+  .user-icon{width:40px;height:40px;border-radius:50%;background:#e6e6e6;display:flex;align-items:center;justify-content:center;font-size:18px}
+
+  .plus-wrap{position:relative}
+  .tooltip{position:absolute;bottom:-36px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:6px 10px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .12s}
+  .plus-wrap:hover .tooltip{opacity:1;pointer-events:auto}
+
+  /* HAMBURGER */
+  .hamburger{position:fixed;left:16px;top:96px;z-index:60;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#fff;border:1px solid rgba(0,0,0,0.06);box-shadow:0 2px 6px rgba(0,0,0,0.05);font-size:24px}
+  /* SIDE MENU */
+  .side-menu{position:fixed;top:0;left:-280px;width:260px;height:100%;background:#fff;padding-top:140px;box-shadow:2px 0 16px rgba(0,0,0,0.06);transition:left .28s;z-index:55}
+  .side-menu.open{left:0}
+  .side-menu a{display:block;padding:18px 22px;font-size:16px;color:#222;text-decoration:none;border-bottom:1px solid rgba(0,0,0,0.03)}
+  .side-menu a:hover{background:#f7f7f7}
+
+  /* MAIN */
+  main{padding:140px 18px 30px 18px;max-width:1100px;margin:0 auto}
+  .muted{color:#666;font-size:14px}
+
+  /* Cards grid */
+  .cards-grid {
+    display:flex;
+    flex-wrap:wrap;
+    gap:18px;
+    margin-top:10px;
+    align-items:flex-start;
+  }
+
+  /* NEW: class-card style using provided background image */
+  .class-card {
+    width: 320px;
+    height: 180px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    cursor:pointer;
+    color: #fff;
+    position: relative;
+    background: url("https://media.istockphoto.com/id/1459373176/es/vector/fondo-abstracto-desenfocado-primavera-verano-mar.jpg?s=612x612&w=0&k=20&c=3TfmQIt0uGI0br0VwykBoOzJ1-IAUuGztrzkd3KbaUQ=") center/cover no-repeat;
+  }
+
+  /* dark overlay to improve legibility of text over background */
+  .class-card::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.36) 100%);
+    pointer-events: none;
+  }
+
+  .class-card .card-top {
+    display:flex;
+    gap:12px;
+    align-items:center;
+    padding:14px;
+    position:relative;
+    z-index:1; /* above overlay */
+  }
+
+  .class-logo {
+    width:56px;
+    height:56px;
+    border-radius:50%;
+    background: rgba(255,255,255,0.18);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    color:#fff;
+    flex: 0 0 56px;
+  }
+
+  .class-info {
+    flex:1;
+    min-width:0;
+  }
+  .class-info h3 {
+    margin:0;
+    font-size:16px;
+    font-weight:700;
+    color:#fff;
+    line-height:1.1;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    overflow:hidden;
+  }
+  .class-info p {
+    margin:4px 0 0 0;
+    font-size:13px;
+    color: rgba(255,255,255,0.92);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .class-footer {
+    background: rgba(255,255,255,0.92);
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    gap:8px;
+    padding:8px;
+    color:#333;
+    border-bottom-left-radius:12px;
+    border-bottom-right-radius:12px;
+    z-index:1;
+  }
+  .class-footer button {
+    background:transparent;
+    border:none;
+    font-size:18px;
+    cursor:pointer;
+  }
+
+  /* fallback card used elsewhere kept as .card (unchanged) */
+  .card { background:#fff; border-radius:10px;padding:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08) }
+
+  /* MODALS */
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);z-index:80;padding:18px}
+  .modal.show{display:flex}
+  .card{width:100%;max-width:520px;background:#fff;border-radius:10px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,0.12)}
+  .modal-small .card{max-width:420px}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .close-x{border:none;background:transparent;font-size:20px;cursor:pointer;color:#666}
+  h2{margin:0 0 8px 0;font-size:18px}
+  .field{margin-bottom:10px}
+  .field label{display:block;margin-bottom:6px;font-size:13px;color:#333}
+  input[type="text"], input[type="email"], input[type="password"], select, textarea, input[type="datetime-local"] {
+    width:100%;padding:10px;border-radius:8px;border:1px solid #dcdcdc;font-size:14px;background:#fff;
+  }
+  input:focus, select:focus, textarea:focus{outline:2px solid rgba(43,108,176,0.14);border-color:#2b6cb0}
+  .btn-row{display:flex;gap:10px;margin-top:8px}
+  .btn{flex:1;padding:11px;border-radius:8px;border:none;background:#2b6cb0;color:#fff;font-weight:600}
+  .btn.ghost{background:transparent;color:#333;border:1px solid #ddd}
+  .muted{color:#666;font-size:14px}
+
+  /* fullscreen class modal for class view */
+  .modal.fullscreen .card {
+    width:100%;
+    height:100%;
+    max-width:none;
+    border-radius:0;
+    display:flex;
+    flex-direction:column;
+    padding:20px;
+    overflow:auto;
+    background:#fff;
+  }
+
+  .class-view-header { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .class-view-body { flex:1; overflow:auto; padding-right:8px; }
+  .tasks-list { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+  .task-item { border:1px solid #eee; padding:12px; border-radius:10px; background:#fafafa; display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+  .task-main { flex:1; min-width:0; }
+  .task-title { font-weight:700; margin:0 0 6px 0; font-size:15px; }
+  .task-desc { margin:0 0 8px 0; color:#444; font-size:14px; }
+  .task-meta { font-size:13px; color:#666; }
+
+  /* pencil floating button */
+  .pencil-fab {
+    position: absolute;
+    right:18px;
+    bottom:18px;
+    width:56px;
+    height:56px;
+    border-radius:50%;
+    background:#2b6cb0;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 8px 22px rgba(0,0,0,0.18);
+    cursor:pointer;
+    z-index:999;
+  }
+  .pencil-fab .tooltip { bottom:70px; left:50%; transform:translateX(-50%); opacity:0; transition:opacity .12s; pointer-events:none; }
+  .pencil-fab:hover .tooltip { opacity:1; pointer-events:auto; }
+
+  /* small modal tweaks */
+  @media(max-width:880px){
+    .class-card { width: 48%; }
+  }
+  @media(max-width:520px){
+    .class-card { width: 100%; height: 200px; }
+    .hamburger{top:100px;left:12px}
+    .top-bar{padding:10px 12px}
+    main{padding:120px 12px 20px 12px}
+    .side-menu{width:78vw;left:-82vw}
+    .side-menu.open{left:0}
+    .modal .card{max-width:92vw}
+    .pencil-fab { right:12px; bottom:12px; width:48px; height:48px; }
+  }
+
+  /* small specific styling for the registration success modal and welcome modal */
+  .modal .reg-success-card,
+  .modal .welcome-card { text-align:center; padding:22px; border-radius:14px; max-width:380px; }
+  .modal .reg-success-card img,
+  .modal .welcome-card img { width:140px; height:140px; display:block; margin:0 auto 12px; }
+  .welcome-name { font-weight:700; font-size:18px; margin-top:6px; }
+</style>
+</head>
+<body>
+  <!-- TOP -->
+  <div class="top-bar" role="banner">
+    <div class="top-left">
+      <img src="https://marketplace.canva.com/EAGPn-JZO2o/1/0/1600w/canva-logo-estudio-de-dise%C3%B1o-circular-femenino-rosa-y-negro-c9nXjahi7VY.jpg" alt="logo">
+      <div class="brand-name">SARAI GONZALES</div>
+    </div>
+
+    <div class="top-right">
+      <div class="plus-wrap">
+        <button id="plusBtn" class="icon-btn" aria-label="Crear o unirse">＋</button>
+        <div class="tooltip" id="plusTip">Unirse a clase</div>
+      </div>
+
+      <button id="userBtn" class="user-icon" aria-label="Cuenta">👤</button>
+    </div>
+  </div>
+
+  <!-- HAMBURGER -->
+  <button id="hambBtn" class="hamburger" aria-label="Abrir menú">☰</button>
+
+  <!-- SIDE MENU -->
+  <nav id="sideMenu" class="side-menu" aria-hidden="true">
+    <a href="#">Inicio</a>
+    <a href="#">Clases</a>
+    <a href="#">Calendario</a>
+    <a href="#">Ajustes</a>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+    <h1>Bienvenido</h1>
+    <p class="muted">Usa + según tu rol (estudiante / tutor). Inicia sesión en el ícono de usuario.</p>
+    <section id="panelArea"></section>
+  </main>
+
+  <!-- MODALS (login/register/create class/etc) -->
+  <div id="modalLogin" class="modal" aria-hidden="true">
+    <div class="card" role="dialog" aria-modal="true">
+      <div class="modal-header"><h2>Iniciar sesión</h2><button class="close-x" data-close="modalLogin">✕</button></div>
+      <div class="field"><label for="loginEmail">Correo</label><input id="loginEmail" type="email" autocomplete="off" placeholder="correo@ejemplo.com" value=""></div>
+      <div class="field"><label for="loginPass">Contraseña</label><input id="loginPass" type="password" autocomplete="new-password" placeholder="Contraseña" value=""></div>
+      <div class="btn-row">
+        <button id="btnLogin" class="btn">Entrar</button>
+        <button id="btnOpenRegister" class="btn ghost">Registrarse</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalRegister" class="modal" aria-hidden="true">
+    <div class="card">
+      <div class="modal-header"><h2>Registrarse</h2><button class="close-x" data-close="modalRegister">✕</button></div>
+      <div class="field"><label for="regName">Nombre completo</label><input id="regName" type="text" autocomplete="off" placeholder="Ej. Juan Pérez" value=""></div>
+      <div class="field"><label for="regEmail">Correo</label><input id="regEmail" type="email" autocomplete="off" placeholder="correo@ejemplo.com" value=""></div>
+      <div class="field"><label for="regPass">Contraseña</label><input id="regPass" type="password" autocomplete="new-password" placeholder="Contraseña" value=""></div>
+      <div class="field"><label for="regRole">Tipo de cuenta</label><select id="regRole" autocomplete="off"><option value="estudiante">Estudiante</option><option value="tutor">Tutor</option></select></div>
+      <div class="btn-row">
+        <button id="btnRegister" class="btn">Registrar</button>
+        <button class="btn ghost" data-close="modalRegister">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalCrearClase" class="modal" aria-hidden="true">
+    <div class="card">
+      <div class="modal-header"><h2>Crear clase</h2><button class="close-x" data-close="modalCrearClase">✕</button></div>
+      <div class="screenshot-box">
+        <div class="field"><label for="claseNombre">Nombre de la clase <span style="color:#c00">*</span></label><input id="claseNombre" type="text" autocomplete="off" placeholder="Nombre de la clase" value=""></div>
+        <div class="field"><label for="claseSeccion">Sección</label><input id="claseSeccion" type="text" autocomplete="off" placeholder="Sección" value=""></div>
+        <div class="field"><label for="claseAsignatura">Asignatura</label><input id="claseAsignatura" type="text" autocomplete="off" placeholder="Asignatura" value=""></div>
+        <div class="field"><label for="claseSala">Sala</label><input id="claseSala" type="text" autocomplete="off" placeholder="Sala" value=""></div>
+        <div class="muted" style="margin-top:6px">* Obligatorio</div>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button id="btnCrearClase" class="btn">Crear</button>
+        <button class="btn ghost" data-close="modalCrearClase">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalCodigo" class="modal modal-small" aria-hidden="true">
+    <div class="card">
+      <div class="modal-header"><h2>Código de clase</h2><button class="close-x" data-close="modalCodigo">✕</button></div>
+      <div class="code-box"><div class="muted">Comparte este código con tus estudiantes</div><div class="code-text" id="generatedCode">XXXXXX</div></div>
+      <div style="margin-top:10px"><button class="btn" data-close="modalCodigo">Listo</button></div>
+    </div>
+  </div>
+
+  <div id="modalUnirse" class="modal" aria-hidden="true">
+    <div class="card" style="max-width:480px">
+      <div class="modal-header"><h2>Unirse a una clase</h2><button class="close-x" data-close="modalUnirse">✕</button></div>
+      <div class="screenshot-box" style="margin-bottom:12px">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="width:48px;height:48px;border-radius:50%;background:#cfd8e3;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff">A</div>
+          <div style="flex:1">
+            <div style="font-weight:700" id="sessName">-</div>
+            <div class="muted" id="sessEmailSmall">-</div>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <button id="btnChangeAccount" class="btn ghost" style="width:170px">Cambiar de cuenta</button>
+        </div>
+      </div>
+
+      <div class="screenshot-box">
+        <div class="field"><label for="inputCodigo">Código de la clase</label>
+          <div class="muted">Pídele a tu profesor el código de la clase y, luego, escríbelo aquí.</div>
+          <input id="inputCodigo" type="text" autocomplete="off" placeholder="Código de la clase (5-8 caracteres)" value=""></div>
+
+        <div class="muted" style="margin-top:6px">Para acceder con un código de la clase: usa una cuenta y un código de 5–8 caracteres (letras/números).</div>
+      </div>
+
+      <div class="btn-row" style="margin-top:12px">
+        <button id="btnDoJoin" class="btn">Unirse</button>
+        <button class="btn ghost" data-close="modalUnirse">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalPerfil" class="modal" aria-hidden="true">
+    <div class="card" style="max-width:420px">
+      <div class="modal-header"><h2>Mi cuenta</h2><button class="close-x" data-close="modalPerfil">✕</button></div>
+      <div class="profile-row"><div class="profile-label">Nombre</div><div class="profile-val" id="perfilNombre">-</div></div>
+      <div class="profile-row"><div class="profile-label">Correo</div><div class="profile-val" id="perfilCorreo">-</div></div>
+      <div class="profile-row"><div class="profile-label">Rol</div><div class="profile-val" id="perfilRol">-</div></div>
+      <div class="profile-placeholder" id="perfilTextoPlaceholder"></div>
+    </div>
+  </div>
+
+  <!-- Modal de éxito después de registrarse (NO CERRABLE por touch; se cierra automático) -->
+  <div id="modalRegSuccess" class="modal" data-no-close="true" aria-hidden="true">
+    <div class="card reg-success-card" role="dialog" aria-modal="true">
+      <img src="https://c0.klipartz.com/pngpicture/383/791/gratis-png-verificacion-verde-y-blanca-marca-de-verificacion-marca-verde.png" alt="Registro exitoso">
+      <h3 style="font-size:22px;margin:6px 0 8px 0;">Registro exitoso</h3>
+      <div class="muted">Serás redirigido al inicio de sesión...</div>
+    </div>
+  </div>
+
+  <!-- Modal de bienvenida reutilizando la misma imagen (NO CERRABLE por touch) -->
+  <div id="modalWelcome" class="modal" data-no-close="true" aria-hidden="true">
+    <div class="card welcome-card" role="dialog" aria-modal="true">
+      <img src="https://c0.klipartz.com/pngpicture/383/791/gratis-png-verificacion-verde-y-blanca-marca-de-verificacion-marca-verde.png" alt="Bienvenido">
+      <div class="welcome-name" id="welcomeName">¡Bienvenido!</div>
+      <div class="muted" style="margin-top:8px">Gracias por estar aquí.</div>
+    </div>
+  </div>
+
+  <!-- MODAL: Vista de clase (pantalla completa) -->
+  <div id="modalClassView" class="modal fullscreen" aria-hidden="true">
+    <div class="card" role="dialog" aria-modal="true">
+      <div class="class-view-header">
+        <div>
+          <h2 id="cvTitle">Clase</h2>
+          <div class="muted" id="cvSub">Tutor / Asignatura</div>
+        </div>
+        <div style="margin-left:auto">
+          <button class="close-x" data-close="modalClassView">✕</button>
+        </div>
+      </div>
+      <div class="class-view-body" id="cvBody">
+        <div id="cvInfo" class="muted"></div>
+        <h3 style="margin-top:10px">Tareas / Actividades</h3>
+        <div class="tasks-list" id="tasksList"></div>
+      </div>
+      <!-- pencil floating for tutor only -->
+      <div id="pencilFab" class="pencil-fab" title="Editar actividad" style="display:none">
+        ✎
+        <div class="tooltip">Editar actividad</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Crear/Editar tarea -->
+  <div id="modalTaskEdit" class="modal modal-small" aria-hidden="true">
+    <div class="card">
+      <div class="modal-header"><h2 id="taskEditTitle">Agregar tarea</h2><button class="close-x" data-close="modalTaskEdit">✕</button></div>
+      <div class="field"><label for="taskTema">Tema</label><input id="taskTema" type="text" placeholder="Tema de la tarea"></div>
+      <div class="field"><label for="taskDesc">Descripción</label><textarea id="taskDesc" rows="4" placeholder="Describe la tarea"></textarea></div>
+      <div class="field"><label for="taskDue">Fecha y hora de entrega</label><input id="taskDue" type="datetime-local"></div>
+      <div class="btn-row">
+        <button id="btnSaveTask" class="btn">Agregar</button>
+        <button class="btn ghost" data-close="modalTaskEdit">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Calificar -->
+  <div id="modalGrade" class="modal modal-small" aria-hidden="true">
+    <div class="card">
+      <div class="modal-header"><h2>Calificar tarea</h2><button class="close-x" data-close="modalGrade">✕</button></div>
+      <div class="field"><label for="gradeStudent">Estudiante</label><select id="gradeStudent"></select></div>
+      <div class="field"><label for="gradeValue">Calificación</label><input id="gradeValue" type="text" placeholder="Ej. 9.5"></div>
+      <div class="btn-row">
+        <button id="btnSaveGrade" class="btn">Guardar</button>
+        <button class="btn ghost" data-close="modalGrade">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', ()=> {
+
+  /* Storage keys */
+  const LS_USERS = 'usuarios_v1';
+  const LS_CLASSES = 'clases_v1';
+  const LS_INS = 'inscripciones_v1';
+  const LS_TASKS = 'tareas_v1';
+  const LS_CALIF = 'calif_v1';
+  const SESS = 'session_v1';
+
+  /* LS helpers */
+  const getUsers = ()=> JSON.parse(localStorage.getItem(LS_USERS) || '[]');
+  const setUsers = v=> localStorage.setItem(LS_USERS, JSON.stringify(v));
+  const getClasses = ()=> JSON.parse(localStorage.getItem(LS_CLASSES) || '[]');
+  const setClasses = v=> localStorage.setItem(LS_CLASSES, JSON.stringify(v));
+  const getIns = ()=> JSON.parse(localStorage.getItem(LS_INS) || '[]');
+  const setIns = v=> localStorage.setItem(LS_INS, JSON.stringify(v));
+  const getTasks = ()=> JSON.parse(localStorage.getItem(LS_TASKS) || '[]');
+  const setTasks = v=> localStorage.setItem(LS_TASKS, JSON.stringify(v));
+  const getCalif = ()=> JSON.parse(localStorage.getItem(LS_CALIF) || '[]');
+  const setCalif = v=> localStorage.setItem(LS_CALIF, JSON.stringify(v));
+  const getSession = ()=> JSON.parse(sessionStorage.getItem(SESS) || 'null');
+  const setSession = u=> sessionStorage.setItem(SESS, JSON.stringify(u));
+  const clearSession = ()=> sessionStorage.removeItem(SESS);
+
+  /* --- BORRAR SESIÓN PARA EVITAR AUTO-LOGIN (opcional para debugging) --- */
+  // clearSession();
+
+  /* Elements */
+  const hambBtn = document.getElementById('hambBtn');
+  const sideMenu = document.getElementById('sideMenu');
+  const plusBtn = document.getElementById('plusBtn');
+  const plusTip = document.getElementById('plusTip');
+  const userBtn = document.getElementById('userBtn');
+  const panelArea = document.getElementById('panelArea');
+
+  const modalLogin = document.getElementById('modalLogin');
+  const modalRegister = document.getElementById('modalRegister');
+  const modalCrear = document.getElementById('modalCrearClase');
+  const modalCodigo = document.getElementById('modalCodigo');
+  const modalUnirse = document.getElementById('modalUnirse');
+  const modalPerfil = document.getElementById('modalPerfil');
+
+  /* NUEVOS modales */
+  const modalRegSuccess = document.getElementById('modalRegSuccess');
+  const modalWelcome = document.getElementById('modalWelcome');
+  const welcomeNameEl = document.getElementById('welcomeName');
+
+  const modalClassView = document.getElementById('modalClassView');
+  const cvTitle = document.getElementById('cvTitle');
+  const cvSub = document.getElementById('cvSub');
+  const cvInfo = document.getElementById('cvInfo');
+  const tasksList = document.getElementById('tasksList');
+  const pencilFab = document.getElementById('pencilFab');
+
+  const modalTaskEdit = document.getElementById('modalTaskEdit');
+  const taskTema = document.getElementById('taskTema');
+  const taskDesc = document.getElementById('taskDesc');
+  const taskDue = document.getElementById('taskDue');
+  const taskEditTitle = document.getElementById('taskEditTitle');
+  const btnSaveTask = document.getElementById('btnSaveTask');
+
+  const modalGrade = document.getElementById('modalGrade');
+  const gradeStudent = document.getElementById('gradeStudent');
+  const gradeValue = document.getElementById('gradeValue');
+  const btnSaveGrade = document.getElementById('btnSaveGrade');
+
+  const btnOpenRegister = document.getElementById('btnOpenRegister');
+  const btnRegister = document.getElementById('btnRegister');
+  const btnLogin = document.getElementById('btnLogin');
+  const btnCrearClase = document.getElementById('btnCrearClase');
+  const btnDoJoin = document.getElementById('btnDoJoin');
+  const btnChangeAccount = document.getElementById('btnChangeAccount');
+
+  const perfilNombre = document.getElementById('perfilNombre');
+  const perfilCorreo = document.getElementById('perfilCorreo');
+  const perfilRol = document.getElementById('perfilRol');
+  const perfilTextoPlaceholder = document.getElementById('perfilTextoPlaceholder');
+
+  const sessName = document.getElementById('sessName');
+  const sessEmailSmall = document.getElementById('sessEmailSmall');
+  const inputCodigo = document.getElementById('inputCodigo');
+  const generatedCodeEl = document.getElementById('generatedCode');
+
+  /* close buttons (data-close attribute) */
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', ()=> {
+      const id = btn.getAttribute('data-close');
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('show');
+        el.setAttribute('aria-hidden','true');
+      }
+    });
+  });
+
+  function openModal(el){ if(!el) return; el.classList.add('show'); el.setAttribute('aria-hidden','false'); }
+  function closeModal(el){ if(!el) return; el.classList.remove('show'); el.setAttribute('aria-hidden','true'); }
+
+  /* utility to show a modal temporarily (non-interactive) */
+  function showTemporaryModal(el, duration = 2000, onClose = null){
+    if(!el) { if(onClose) onClose(); return; }
+    openModal(el);
+    const t = setTimeout(()=> {
+      closeModal(el);
+      if(onClose) onClose();
+      clearTimeout(t);
+    }, duration);
+  }
+
+  /* init */
+  let current = null;
+  let currentClassId = null; // used when viewing a class
+  let editingTaskId = null; // null => creating new task
+
+  renderUI();
+
+  /* Menu toggle */
+  hambBtn.addEventListener('click', (e)=> { 
+    e.stopPropagation(); 
+    sideMenu.classList.toggle('open'); 
+  });
+
+  document.addEventListener('click', (e)=> {
+    if (!sideMenu.contains(e.target) && !hambBtn.contains(e.target) && sideMenu.classList.contains('open')) {
+      sideMenu.classList.remove('open');
+    }
+  });
+
+  /* User button */
+  userBtn.addEventListener('click', ()=> {
+    current = getSession();
+    if (!current) { openModal(modalLogin); return; }
+    perfilNombre.textContent = current.name || '-';
+    perfilCorreo.textContent = current.email || '-';
+    perfilRol.textContent = current.role || '-';
+    perfilTextoPlaceholder.textContent = '';
+    openModal(modalPerfil);
+  });
+
+  /* plus button */
+  plusBtn.addEventListener('click', ()=> {
+    current = getSession();
+    if (!current) { alert('Debes iniciar sesión primero.'); openModal(modalLogin); return; }
+    if (current.role === 'tutor') openModal(modalCrear);
+    else {
+      sessName.textContent = current.name || current.email || '-';
+      sessEmailSmall.textContent = current.email || '-';
+      if (inputCodigo) inputCodigo.value = '';
+      openModal(modalUnirse);
+    }
+  });
+
+  plusBtn.addEventListener('mouseenter', ()=> {
+    current = getSession();
+    plusTip.textContent = current ? (current.role === 'tutor' ? 'Crear clase' : 'Unirse a clase') : 'Unirse a clase';
+  });
+
+  /* REGISTER */
+  btnOpenRegister.addEventListener('click', ()=> { closeModal(modalLogin); openModal(modalRegister); });
+
+  btnRegister.addEventListener('click', ()=> {
+    const name = (document.getElementById('regName').value || '').trim();
+    const email = (document.getElementById('regEmail').value || '').trim().toLowerCase();
+    const pass = (document.getElementById('regPass').value || '');
+    const role = document.getElementById('regRole').value || 'estudiante';
+
+    if (!name || !email || !pass) { alert('Completa todos los campos.'); return; }
+
+    const users = getUsers();
+    if (users.some(u => u.email === email)) { alert('Ese correo ya está registrado.'); return; }
+
+    users.push({ name, email, pass, role });
+    setUsers(users);
+
+    // limpiar inputs
+    document.getElementById('regName').value = '';
+    document.getElementById('regEmail').value = '';
+    document.getElementById('regPass').value = '';
+    document.getElementById('regRole').value = 'estudiante';
+
+    // mostrar nuevo modal de éxito (no cerrable por touch) y luego mostrar modal de bienvenida con nombre
+    closeModal(modalRegister);
+    showTemporaryModal(modalRegSuccess, 3000, ()=> {
+      // luego del reg success mostramos el welcome con nombre (duración corta) y luego abrimos login
+      if (welcomeNameEl) welcomeNameEl.textContent = '¡Bienvenido, ' + name.split(' ')[0] + '!';
+      showTemporaryModal(modalWelcome, 1800, ()=> {
+        openModal(modalLogin);
+      });
+    });
+  });
+
+  /* LOGIN */
+  btnLogin.addEventListener('click', ()=> {
+    const email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
+    const pass = (document.getElementById('loginPass').value || '');
+
+    if (!email || !pass) { alert('Ingresa correo y contraseña'); return; }
+
+    const users = getUsers();
+    const found = users.find(u => u.email === email && u.pass === pass);
+
+    if (!found) { alert('Correo o contraseña incorrectos'); return; }
+
+    // establecer sesión
+    setSession({ email: found.email, name: found.name, role: found.role });
+
+    // limpiar campos de login
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginPass').value = '';
+
+    // cerramos el modal de login y mostramos modal de bienvenida antes de renderUI
+    closeModal(modalLogin);
+    if (welcomeNameEl) welcomeNameEl.textContent = '¡Bienvenido, ' + (found.name.split(' ')[0] || found.email) + '!';
+    showTemporaryModal(modalWelcome, 1800, ()=> {
+      renderUI();
+    });
+  });
+
+  /* CREATE CLASS */
+  btnCrearClase.addEventListener('click', ()=> {
+    current = getSession();
+    if (!current || current.role !== 'tutor') { alert('Debes iniciar sesión como tutor'); closeModal(modalCrear); return; }
+
+    const nombre = document.getElementById('claseNombre').value.trim();
+    const seccion = document.getElementById('claseSeccion').value.trim();
+    const asignatura = document.getElementById('claseAsignatura').value.trim();
+    const sala = document.getElementById('claseSala').value.trim();
+
+    if (!nombre) { alert('El nombre de la clase es obligatorio'); return; }
+
+    const codigo = generarCodigoAlfaNum(6);
+    const clases = getClasses();
+    const id = Date.now().toString(36);
+
+    clases.push({ id, nombre, seccion, asignatura, sala, codigo, creador: current.email, createdAt: Date.now() });
+    setClasses(clases);
+
+    document.getElementById('claseNombre').value = '';
+    document.getElementById('claseSeccion').value = '';
+    document.getElementById('claseAsignatura').value = '';
+    document.getElementById('claseSala').value = '';
+
+    if (generatedCodeEl) generatedCodeEl.textContent = codigo;
+    closeModal(modalCrear);
+    openModal(modalCodigo);
+    renderUI();
+  });
+
+  function generarCodigoAlfaNum(len=6){
+    const pool = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz0123456789';
+    let s = '';
+    for (let i=0;i<len;i++) s += pool[Math.floor(Math.random()*pool.length)];
+    return s;
+  }
+
+  /* JOIN CLASS */
+  btnDoJoin.addEventListener('click', ()=> {
+    current = getSession();
+    if (!current) { alert('Debes iniciar sesión'); closeModal(modalUnirse); openModal(modalLogin); return; }
+    if (current.role !== 'estudiante') { alert('Solo estudiantes pueden unirse'); return; }
+
+    const code = (inputCodigo ? inputCodigo.value : '').trim();
+    if (!validarCodigoUsuario(code)) { alert('Código inválido.'); return; }
+
+    const clases = getClasses();
+    const found = clases.find(c => c.codigo === code);
+
+    if (!found) { alert('Código no encontrado.'); return; }
+
+    const ins = getIns();
+    if (ins.some(i => i.email === current.email && i.codigo === code)) {
+      alert('Ya estás inscrito.' );
+      return;
+    }
+
+    ins.push({ email: current.email, codigo: code, joinedAt: Date.now() });
+    setIns(ins);
+
+    alert('Te uniste a la clase: ' + found.nombre);
+    if (inputCodigo) inputCodigo.value = '';
+    closeModal(modalUnirse);
+    renderUI();
+  });
+
+  function validarCodigoUsuario(c){
+    if (!c) return false;
+    if (c.length <5 || c.length >8) return false;
+    return /^[A-Za-z0-9]+$/.test(c);
+  }
+
+  /* cambiar cuenta */
+  btnChangeAccount.addEventListener('click', ()=> {
+    clearSession();
+    closeModal(modalUnirse);
+    openModal(modalLogin);
+    renderUI();
+  });
+
+  /* render panel */
+  function renderUI(){
+    current = getSession();
+    plusTip.textContent = current ? (current.role === 'tutor' ? 'Crear clase' : 'Unirse a clase') : 'Unirse a clase';
+
+    panelArea.innerHTML = '';
+    const classes = getClasses();
+    const ins = getIns();
+
+    if (!current) {
+      panelArea.innerHTML = '<p class="muted">Inicia sesión para ver tus clases.</p>';
+      return;
+    }
+
+    if (current.role === 'tutor') {
+      const mine = classes.filter(c => c.creador === current.email);
+      const cont = document.createElement('div');
+      cont.innerHTML = `<h3>Tus clases (${mine.length})</h3>`;
+      const grid = document.createElement('div');
+      grid.className = 'cards-grid';
+      if (mine.length===0) grid.innerHTML = '<div class="muted">No has creado clases.</div>';
+      mine.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'class-card';
+        card.dataset.classId = c.id;
+        const tutorInitial = current.name ? current.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase() : 'T';
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="class-logo">${tutorInitial}</div>
+            <div class="class-info">
+              <h3>${escapeHtml(c.nombre)}</h3>
+              <p>${escapeHtml(current.name || current.email)}</p>
+              <p>${escapeHtml(c.asignatura || c.seccion || c.sala || '-')}</p>
+            </div>
+          </div>
+          <div class="class-footer">
+            <button title="Trabajos">📷</button>
+            <button title="Materiales">📄</button>
+            <button class="small-show-code" data-code="${c.codigo}">🔐</button>
+          </div>
+        `;
+        // click opens class view
+        card.addEventListener('click', (ev)=> {
+          // avoid clicks on footer buttons
+          if (ev.target.closest('.class-footer')) return;
+          openClassView(c.id);
+        });
+        grid.appendChild(card);
+      });
+      cont.appendChild(grid);
+      panelArea.appendChild(cont);
+
+      // attach handlers (delegated)
+      grid.querySelectorAll('button.small-show-code').forEach(b=> b.addEventListener('click', (ev)=> {
+        ev.stopPropagation();
+        if (generatedCodeEl) generatedCodeEl.textContent = b.dataset.code;
+        openModal(modalCodigo);
+      }));
+
+    } else {
+      const mine = ins.filter(i => i.email === current.email);
+      const cont = document.createElement('div');
+      cont.innerHTML = `<h3>Clases inscritas (${mine.length})</h3>`;
+      const grid = document.createElement('div');
+      grid.className = 'cards-grid';
+      if (mine.length===0) grid.innerHTML = '<div class="muted">No estás inscrito a ninguna clase.</div>';
+      mine.forEach(i => {
+        const c = classes.find(x => x.codigo === i.codigo);
+        const tutorName = c ? (c.creador || '-') : '-';
+        const initial = (tutorName && tutorName.split(' ')[0]) ? tutorName.split(' ')[0][0].toUpperCase() : 'U';
+        const card = document.createElement('div');
+        card.className = 'class-card';
+        card.dataset.classId = c ? c.id : '';
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="class-logo">${initial}</div>
+            <div class="class-info">
+              <h3>${escapeHtml(c ? c.nombre : 'Clase no encontrada')}</h3>
+              <p>${escapeHtml(tutorName)}</p>
+              <p>Código: ${escapeHtml(i.codigo)}</p>
+            </div>
+          </div>
+          <div class="class-footer">
+            <button>📷</button>
+            <button>📄</button>
+            <button>⋮</button>
+          </div>
+        `;
+        // click opens class view (students can also view)
+        card.addEventListener('click', (ev)=> {
+          if (ev.target.closest('.class-footer')) return;
+          if (c) openClassView(c.id);
+        });
+        grid.appendChild(card);
+      });
+      cont.appendChild(grid);
+      panelArea.appendChild(cont);
+    }
+  }
+
+  function escapeHtml(s){ if(!s) return ''; return s.replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+  /* CLASS VIEW logic */
+  function openClassView(classId){
+    const classes = getClasses();
+    const cls = classes.find(x => x.id === classId);
+    if (!cls) { alert('Clase no encontrada'); return; }
+    currentClassId = classId;
+    current = getSession();
+
+    // set header
+    cvTitle.textContent = cls.nombre;
+    const creatorUser = getUsers().find(u => u.email === cls.creador);
+    cvSub.textContent = (creatorUser ? creatorUser.name : cls.creador) + (cls.asignatura ? ' — ' + cls.asignatura : '');
+
+    // info
+    cvInfo.innerHTML = `<div>Sección: ${escapeHtml(cls.seccion || '-')}</div><div>Sala: ${escapeHtml(cls.sala || '-')}</div><div style="margin-top:6px;color:#666;font-size:13px">Código: ${escapeHtml(cls.codigo)}</div>`;
+
+    // render tasks
+    renderTasksList();
+
+    // show/hide pencil if current is tutor and creator
+    if (current && current.role === 'tutor' && current.email === cls.creador) {
+      pencilFab.style.display = 'flex';
+    } else {
+      pencilFab.style.display = 'none';
+    }
+
+    openModal(modalClassView);
+  }
+
+  function renderTasksList(){
+    const allTasks = getTasks();
+    const tasks = allTasks.filter(t => t.classId === currentClassId).sort((a,b)=> b.createdAt - a.createdAt);
+    tasksList.innerHTML = '';
+    const now = Date.now();
+
+    if (tasks.length === 0) {
+      tasksList.innerHTML = '<div class="muted">No hay tareas todavía.</div>';
+      return;
+    }
+
+    tasks.forEach(task => {
+      // determine closed
+      const dueTS = task.due ? new Date(task.due).getTime() : null;
+      const closed = dueTS && now > dueTS;
+
+      // build item
+      const item = document.createElement('div');
+      item.className = 'task-item';
+      const main = document.createElement('div');
+      main.className = 'task-main';
+      const title = document.createElement('div');
+      title.className = 'task-title';
+      title.textContent = task.tema;
+      const desc = document.createElement('div');
+      desc.className = 'task-desc';
+      desc.textContent = task.desc || '';
+      const meta = document.createElement('div');
+      meta.className = 'task-meta';
+      meta.innerHTML = `Creada: ${new Date(task.createdAt).toLocaleString()} • Entrega: ${task.due ? new Date(task.due).toLocaleString() : 'Sin fecha'}` + (closed ? ' • <strong style="color:#c00">Cerrada</strong>' : '');
+
+      main.appendChild(title);
+      main.appendChild(desc);
+      main.appendChild(meta);
+
+      const actions = document.createElement('div');
+      actions.style.display = 'flex';
+      actions.style.flexDirection = 'column';
+      actions.style.gap = '8px';
+      actions.style.alignItems = 'flex-end';
+
+      // show grades summary
+      const califs = getCalif().filter(cf => cf.taskId === task.id);
+      if (califs.length > 0) {
+        const sum = document.createElement('div');
+        sum.style.fontSize = '13px';
+        sum.style.color = '#333';
+        sum.textContent = `Calificaciones: ${califs.length}`;
+        actions.appendChild(sum);
+      }
+
+      // if current is tutor and creator -> show Calificar button if not closed
+      current = getSession();
+      const classes = getClasses();
+      const cls = classes.find(c => c.id === currentClassId);
+      const isCreator = current && current.role === 'tutor' && cls && current.email === cls.creador;
+
+      if (isCreator) {
+        const btnGrade = document.createElement('button');
+        btnGrade.className = 'btn ghost';
+        btnGrade.textContent = closed ? 'Cerrada' : 'Calificar';
+        btnGrade.disabled = closed;
+        btnGrade.addEventListener('click', ()=> {
+          openGradeModal(task.id);
+        });
+        actions.appendChild(btnGrade);
+      } else {
+        // for students show status or 'Ver' maybe
+        const span = document.createElement('div');
+        span.style.fontSize = '13px';
+        span.style.color = closed ? '#c00' : '#2b6cb0';
+        span.textContent = closed ? 'Cerrada' : 'Abierta';
+        actions.appendChild(span);
+      }
+
+      item.appendChild(main);
+      item.appendChild(actions);
+      tasksList.appendChild(item);
+    });
+  }
+
+  // Pencil click -> open task edit modal (create new)
+  pencilFab.addEventListener('click', ()=> {
+    editingTaskId = null;
+    taskEditTitle.textContent = 'Agregar tarea';
+    taskTema.value = '';
+    taskDesc.value = '';
+    taskDue.value = '';
+    btnSaveTask.textContent = 'Agregar';
+    openModal(modalTaskEdit);
+  });
+
+  // Save task (create)
+  btnSaveTask.addEventListener('click', ()=> {
+    const tema = (taskTema.value || '').trim();
+    const desc = (taskDesc.value || '').trim();
+    const due = taskDue.value ? new Date(taskDue.value).toISOString() : null;
+
+    if (!tema) { alert('Escribe el tema de la tarea.'); return; }
+    if (!currentClassId) { alert('Clase no establecida.'); return; }
+
+    const tasks = getTasks();
+    const id = Date.now().toString(36);
+    const currentUser = getSession();
+    tasks.push({ id, classId: currentClassId, tema, desc, due, createdBy: currentUser ? currentUser.email : 'anon', createdAt: Date.now() });
+    setTasks(tasks);
+    closeModal(modalTaskEdit);
+    renderTasksList();
+  });
+
+  /* Grade modal */
+  let gradingTaskId = null;
+  function openGradeModal(taskId){
+    gradingTaskId = taskId;
+    gradeValue.value = '';
+    // load enrolled students for this class
+    const ins = getIns().filter(i => {
+      const classes = getClasses();
+      const cls = classes.find(c => c.id === currentClassId);
+      return cls && i.codigo === cls.codigo;
+    });
+    gradeStudent.innerHTML = '';
+    if (ins.length === 0) {
+      const opt = document.createElement('option'); opt.value=''; opt.textContent='No hay estudiantes inscritos'; gradeStudent.appendChild(opt);
+    } else {
+      ins.forEach(i => {
+        const u = getUsers().find(uu => uu.email === i.email);
+        const opt = document.createElement('option');
+        opt.value = i.email;
+        opt.textContent = (u ? u.name : i.email);
+        gradeStudent.appendChild(opt);
+      });
+    }
+    openModal(modalGrade);
+  }
+
+  btnSaveGrade.addEventListener('click', ()=> {
+    const student = gradeStudent.value;
+    const grade = (gradeValue.value || '').trim();
+    if (!student) { alert('Selecciona un estudiante.'); return; }
+    if (!grade) { alert('Introduce una calificación.'); return; }
+    if (!gradingTaskId) { alert('Tarea no especificada.'); return; }
+
+    const califs = getCalif();
+    califs.push({ id: Date.now().toString(36), taskId: gradingTaskId, studentEmail: student, grade, gradedAt: Date.now() });
+    setCalif(califs);
+    closeModal(modalGrade);
+    renderTasksList();
+    alert('Calificación guardada.');
+  });
+
+  /* cerrar modals tocando fondo, excepto aquellos con data-no-close="true" */
+  document.querySelectorAll('.modal').forEach(mod => {
+    mod.addEventListener('click', (e)=> {
+      if (e.target !== mod) return;
+      // if modal has data-no-close attribute, ignore backdrop click
+      if (mod.hasAttribute('data-no-close')) return;
+      closeModal(mod);
+    });
+  });
+
+  /* initial render */
+  renderUI();
+
+});
+</script>
+
+</body>
+</html>
+
